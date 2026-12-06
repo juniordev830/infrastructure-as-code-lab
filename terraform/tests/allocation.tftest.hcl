@@ -171,3 +171,32 @@ run "too_many_services_are_rejected" {
 
   expect_failures = [var.service_costs_usd]
 }
+
+run "allocation_distinguishes_totals_rounding_to_different_cents" {
+  command = plan
+
+  variables {
+    estimated_monthly_cost_usd = 10.004
+    service_costs_usd          = { api = 10.006 }
+  }
+
+  assert {
+    condition     = output.allocation_summary.status == "overallocated" && !output.allocation_summary.reconciled
+    error_message = "The estimate rounds to 10.00 USD and the allocation to 10.01 USD."
+  }
+}
+
+run "allocation_enforcement_accepts_totals_rounding_to_same_cent" {
+  command = plan
+
+  variables {
+    enforce_allocation_match   = true
+    estimated_monthly_cost_usd = 10.005
+    service_costs_usd          = { api = 10.014 }
+  }
+
+  assert {
+    condition     = output.allocation_summary.status == "matched" && output.allocation_summary.reconciled
+    error_message = "Both totals round to 10.01 USD, so enforcement must accept them."
+  }
+}
