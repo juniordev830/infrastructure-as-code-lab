@@ -122,7 +122,7 @@ service_costs_usd = {
 enforce_allocation_match = true
 ```
 
-O `allocation_summary` apresenta o total alocado, diferença para a estimativa, percentual por serviço e status `matched`, `underallocated`, `overallocated` ou `not_configured`. Quando `enforce_allocation_match=false` (padrão), a conciliação é informativa. Se ativada, exige ao menos um serviço e correspondência até o centavo.
+O `allocation_summary` apresenta o total alocado, diferença para a estimativa, percentual por serviço e status `matched`, `underallocated`, `overallocated` ou `not_configured`. Quando `enforce_allocation_match=false` (padrão), a conciliação é informativa. Se ativada, exige ao menos um serviço e que o total alocado e a estimativa sejam iguais após arredondar cada total a centavos (meio centavo arredonda para cima). `difference_usd` continua mostrando a diferença sem arredondamento.
 
 Esses valores são inseridos manualmente, não representam dados reais de faturamento e não criam recursos de nuvem.
 

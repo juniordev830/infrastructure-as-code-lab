@@ -27,11 +27,14 @@ variable "enforce_allocation_match" {
 locals {
   allocated_total_usd = length(var.service_costs_usd) == 0 ? 0 : sum(values(var.service_costs_usd))
   allocated_delta_usd = local.allocated_total_usd - var.estimated_monthly_cost_usd
-  allocation_matches  = abs(local.allocated_delta_usd) < 0.005
+  # Round each nonnegative total independently, not their difference.
+  allocated_total_cents = floor(local.allocated_total_usd * 100 + 0.5)
+  estimated_total_cents = floor(var.estimated_monthly_cost_usd * 100 + 0.5)
+  allocation_matches    = local.allocated_total_cents == local.estimated_total_cents
 
   allocation_status = length(var.service_costs_usd) == 0 ? "not_configured" : (
     local.allocation_matches ? "matched" : (
-      local.allocated_delta_usd < 0 ? "underallocated" : "overallocated"
+      local.allocated_total_cents < local.estimated_total_cents ? "underallocated" : "overallocated"
     )
   )
 }
