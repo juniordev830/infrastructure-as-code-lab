@@ -105,7 +105,7 @@ Quando não há orçamento, não são gerados alertas. Uma estimativa exatamente
 
 ### Rateio por serviço e conciliação offline
 
-Use `service_costs_usd` para distribuir uma estimativa mensal por até 25 serviços e verificar se a soma bate com `estimated_monthly_cost_usd`. As chaves dos serviços devem conter letras minúsculas, números ou hifens.
+Use `service_costs_usd` para distribuir uma estimativa mensal por até 25 serviços e verificar se a soma bate com `estimated_monthly_cost_usd`. As chaves dos serviços devem conter letras minúsculas, números ou hifens. O mapa ou a opção de conciliação definidos como `null` usam o padrão (mapa vazio ou `false`), mas o custo de cada serviço deve ser numérico; use `0` para um serviço sem custo.
 
 Em um arquivo `terraform/terraform.tfvars` local (ignorado pelo Git):
 

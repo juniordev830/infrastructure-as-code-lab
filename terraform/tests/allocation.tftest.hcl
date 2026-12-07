@@ -200,3 +200,34 @@ run "allocation_enforcement_accepts_totals_rounding_to_same_cent" {
     error_message = "Both totals round to 10.01 USD, so enforcement must accept them."
   }
 }
+
+run "null_allocation_uses_the_default_empty_map" {
+  command = plan
+
+  variables {
+    service_costs_usd        = null
+    enforce_allocation_match = null
+  }
+
+  assert {
+    condition = (
+      output.allocation_summary.status == "not_configured" &&
+      output.allocation_summary.service_count == 0 &&
+      !output.allocation_summary.enforcement_enabled
+    )
+    error_message = "Explicit null must preserve the defaults for optional allocation settings."
+  }
+}
+
+run "null_service_cost_is_rejected" {
+  command = plan
+
+  variables {
+    service_costs_usd = {
+      api      = null
+      database = 25
+    }
+  }
+
+  expect_failures = [var.service_costs_usd]
+}
