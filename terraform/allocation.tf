@@ -3,6 +3,7 @@ variable "service_costs_usd" {
   description = "Optional map of service identifiers to manually entered monthly costs in USD (up to 25 services)."
   type        = map(number)
   default     = {}
+  nullable    = false
 
   validation {
     condition = (
@@ -10,11 +11,10 @@ variable "service_costs_usd" {
       alltrue([
         for name, cost in var.service_costs_usd :
         can(regex("^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$", name)) &&
-        cost >= 0 &&
-        cost <= 10000000
+        try(cost >= 0 && cost <= 10000000, false)
       ])
     )
-    error_message = "Use up to 25 lowercase service names (letters, numbers, hyphens), each with a cost from 0 to 10000000 USD."
+    error_message = "Use up to 25 lowercase service names (letters, numbers, hyphens), each with a numeric cost from 0 to 10000000 USD."
   }
 }
 
@@ -22,6 +22,7 @@ variable "enforce_allocation_match" {
   description = "When true, require a nonempty service_costs_usd map whose total matches estimated_monthly_cost_usd to the cent."
   type        = bool
   default     = false
+  nullable    = false
 }
 
 locals {
