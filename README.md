@@ -16,6 +16,8 @@ terraform -chdir=terraform validate
 terraform -chdir=terraform plan
 ```
 
+A saída `environment_summary` exibe ambiente, equipe e serviço em um plano novo, sem precisar aplicar o plano.
+
 ## Testes
 
 ```bash
