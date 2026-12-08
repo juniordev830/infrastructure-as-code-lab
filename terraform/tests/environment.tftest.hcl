@@ -15,6 +15,15 @@ run "planned_metadata" {
     )
     error_message = "The plan must preserve the environment, owner and service name."
   }
+
+  assert {
+    condition = (
+      output.environment_summary.environment == "staging" &&
+      output.environment_summary.owner == "platform" &&
+      output.environment_summary.service == "inventory-api"
+    )
+    error_message = "The metadata summary must be known during planning."
+  }
 }
 
 run "reject_unknown_environment" {
