@@ -26,6 +26,11 @@ variable "enforce_budget_limit" {
   description = "When true, reject plans without a positive budget or with an estimate above it."
   type        = bool
   default     = false
+
+  validation {
+    condition     = var.enforce_budget_limit != null
+    error_message = "enforce_budget_limit must be true or false; omit it to use false."
+  }
 }
 
 locals {
