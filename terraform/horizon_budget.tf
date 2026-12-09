@@ -14,6 +14,11 @@ variable "enforce_forecast_total_budget" {
   description = "When true, require a positive forecast_total_budget_usd and reject cumulative cost above it."
   type        = bool
   default     = false
+
+  validation {
+    condition     = var.enforce_forecast_total_budget != null
+    error_message = "enforce_forecast_total_budget must be true or false; omit it to use false."
+  }
 }
 
 locals {

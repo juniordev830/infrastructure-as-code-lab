@@ -2,6 +2,11 @@ variable "enforce_forecast_budget_limit" {
   description = "When enabled, reject a plan if any month in the offline cost forecast exceeds a positive monthly budget."
   type        = bool
   default     = false
+
+  validation {
+    condition     = var.enforce_forecast_budget_limit != null
+    error_message = "enforce_forecast_budget_limit must be true or false; omit it to use false."
+  }
 }
 
 # Summarize risks across the offline, manually estimated monthly projection.
