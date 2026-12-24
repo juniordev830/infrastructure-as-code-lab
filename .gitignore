@@ -6,3 +6,6 @@ crash.log
 *.tfplan
 terraform.tfvars
 *.auto.tfvars
+
+/terraform/demo-plan.json
+/demo-plan.json
