@@ -8,15 +8,88 @@ Laboratório Terraform **sem provedor de nuvem e sem cobrança**: valida variáv
 
 **MVP funcional / projeto inicial de portfólio.** Implementa o núcleo descrito abaixo, mas não é produto pronto para produção.
 
+## Arquitetura do laboratório
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+```mermaid
+flowchart TD
+    subgraph MAPA["Laboratório local do Terraform"]
+        subgraph entrada["Entrada"]
+            vars("Variáveis e validações<br/>variables.tf · *.tfvars")
+        end
+        subgraph calculo["Estimativas manuais"]
+            budget("Estimativa e teto<br/>budget.tf")
+            forecast("Projeção mensal<br/>forecast.tf")
+            allocation("Rateio por serviço<br/>allocation.tf")
+            risk("Risco, alertas e total<br/>risk.tf · alerts.tf · horizon_budget.tf")
+            budget -->|"base de cálculo"| forecast
+            budget -->|"concilia valores"| allocation
+            forecast -->|"resume o horizonte"| risk
+        end
+        subgraph plano["Plano offline"]
+            guard("Precondições e metadados<br/>main.tf · terraform_data")
+            output("Resumo do plano<br/>outputs e terraform show")
+            guard -->|"estado proposto"| output
+        end
+        vars -->|"metadados"| guard
+        vars -->|"parâmetros manuais"| budget
+        budget -->|"verifica teto"| guard
+        allocation -->|"verifica conciliação"| guard
+        risk -->|"verifica horizonte"| guard
+        risk -->|"indicadores"| output
+        allocation -->|"rateio"| output
+    end
+    classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
+    classDef green fill:#effbf4,stroke:#537b66,color:#17243b
+    classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
+    class vars blue
+    class budget,forecast,allocation,risk green
+    class guard,output peach
+    style entrada fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
+    style calculo fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
+    style plano fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642,rx:14,ry:14
+    linkStyle default stroke:#51466e,stroke-width:2px
+```
+
+As [variáveis](terraform/variables.tf) informam os metadados do ambiente.
+As estimativas e os limites são definidos nos módulos de [orçamento](terraform/budget.tf),
+[projeção](terraform/forecast.tf), [rateio](terraform/allocation.tf),
+[risco](terraform/risk.tf), [alertas](terraform/alerts.tf) e
+[teto acumulado](terraform/horizon_budget.tf). O recurso
+[`terraform_data`](terraform/main.tf) aplica as precondições antes de gerar o plano.
+As verificações em [CI](.github/workflows/ci.yml) executam os
+[cenários de teste](terraform/tests/) de plano, sem provisionar recursos de nuvem.
+
 ## Como executar
 
+Instale o Terraform 1.9.8 (versão testada no CI). Execute os comandos
+na raiz do repositório. Não são necessárias credenciais ou contas de nuvem.
+
 ```bash
-terraform -chdir=terraform init
+terraform -chdir=terraform init -backend=false
 terraform -chdir=terraform validate
 terraform -chdir=terraform plan
 ```
 
 A saída `environment_summary` exibe ambiente, equipe e serviço em um plano novo, sem precisar aplicar o plano.
+
+## Inspecionar um plano em formato estruturado
+
+Para revisar o que seria alterado sem executar `apply`, grave um plano
+local com valores fictícios e inspecione a saída JSON:
+
+```bash
+terraform -chdir=terraform plan -input=false -out=demo.tfplan -var="estimated_monthly_cost_usd=80" -var="monthly_budget_usd=100"
+terraform -chdir=terraform show -json demo.tfplan > demo-plan.json
+```
+
+Em `planned_values.outputs.budget_summary.value`, o exemplo informa
+`within_budget`, 20 USD restantes e utilização de 80%. A lista
+`resource_changes` contém somente o recurso local `terraform_data`.
+Não execute `apply` para esta demonstração. Planos e JSON podem conter
+dados sensíveis de projetos reais; mantenha esses arquivos locais e não
+os versione.
 
 ## Testes
 
