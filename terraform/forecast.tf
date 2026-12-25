@@ -5,7 +5,7 @@ variable "forecast_months" {
   default     = 3
 
   validation {
-    condition     = var.forecast_months >= 1 && var.forecast_months <= 24 && floor(var.forecast_months) == var.forecast_months
+    condition     = var.forecast_months != null ? (var.forecast_months >= 1 && var.forecast_months <= 24 && floor(var.forecast_months) == var.forecast_months) : false
     error_message = "forecast_months must be an integer between 1 and 24."
   }
 }
@@ -16,7 +16,7 @@ variable "monthly_growth_rate_percent" {
   default     = 0
 
   validation {
-    condition     = var.monthly_growth_rate_percent >= -100 && var.monthly_growth_rate_percent <= 100
+    condition     = var.monthly_growth_rate_percent != null ? (var.monthly_growth_rate_percent >= -100 && var.monthly_growth_rate_percent <= 100) : false
     error_message = "monthly_growth_rate_percent must be between -100 and 100."
   }
 }

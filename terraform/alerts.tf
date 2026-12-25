@@ -5,7 +5,7 @@ variable "budget_warning_threshold_percent" {
   default     = 80
 
   validation {
-    condition     = var.budget_warning_threshold_percent >= 0 && var.budget_warning_threshold_percent <= 100
+    condition     = var.budget_warning_threshold_percent != null ? (var.budget_warning_threshold_percent >= 0 && var.budget_warning_threshold_percent <= 100) : false
     error_message = "budget_warning_threshold_percent must be between 0 and 100."
   }
 }

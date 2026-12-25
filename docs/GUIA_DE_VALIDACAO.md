@@ -36,6 +36,8 @@ O limite protege somente a validação do plano neste laboratório. Os números 
 - Crescimento negativo: os valores devem diminuir de forma composta.
 - Sem orçamento definido: `exceeds_budget` deve permanecer `null`.
 - Rejeitar `forecast_months` igual a zero ou fracionário e crescimento fora do intervalo permitido.
+- No horizonte máximo de 24 meses, crescimento de -100% preserva o mês inicial e zera os outros 23.
+- Entradas escalares explícitas `null` são inválidas; o arquivo `terraform/tests/scalar_null.tftest.hcl` exige falha da variável correspondente, sem exceções genéricas. A omissão mantém o padrão.
 
 A projeção é informativa por padrão. O controle `enforce_budget_limit` valida somente o mês inicial; `enforce_forecast_budget_limit` pode opcionalmente bloquear excessos em qualquer mês futuro.
 

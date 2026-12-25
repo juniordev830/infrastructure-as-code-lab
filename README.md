@@ -15,7 +15,7 @@ Laboratório Terraform **sem provedor de nuvem e sem cobrança**: valida variáv
 flowchart TD
     subgraph MAPA["Laboratório local do Terraform"]
         subgraph entrada["Entrada"]
-            vars("Variáveis e validações<br/>variables.tf · *.tfvars")
+            vars("Entradas e validações de tipo<br/>variables.tf · módulos de cálculo · *.tfvars")
         end
         subgraph calculo["Estimativas manuais"]
             budget("Estimativa e teto<br/>budget.tf")
@@ -100,7 +100,9 @@ terraform -chdir=terraform validate
 terraform -chdir=terraform test
 ```
 
-Com o Terraform 1.9.8, os testes confirmam que o plano preserva os metadados e rejeita ambientes desconhecidos. O GitHub Actions executa as mesmas verificações em pushes e pull requests.
+Com o Terraform 1.9.8, todos os cenários usam `command = plan` e não provisionam recursos. Os testes confirmam metadados, limites, cálculo, alertas, conciliação e rejeição de entradas inválidas. O GitHub Actions executa as mesmas verificações em pushes e pull requests.
+
+Nas entradas escalares (`environment`, `owner`, `service_name`, estimativas, tetos, horizonte, crescimento e limiar de aviso), omitir o valor usa o padrão documentado. Informar `null` explicitamente é inválido e gera o diagnóstico de validação da variável correspondente, sem erros genéricos de função ou comparação. Os controles booleanos de orçamento também rejeitam `null`. As duas opções de rateio (`service_costs_usd` e `enforce_allocation_match`) preservam seus padrões quando recebem `null`, conforme a compatibilidade anterior; os custos individuais não aceitam `null`. Os casos estão em [scalar_null.tftest.hcl](terraform/tests/scalar_null.tftest.hcl), [budget_null.tftest.hcl](terraform/tests/budget_null.tftest.hcl) e [allocation.tftest.hcl](terraform/tests/allocation.tftest.hcl).
 
 ## Simulacao de orcamento (sem cloud)
 
@@ -134,7 +136,7 @@ Para simular uma trajetória de gastos, defina a taxa percentual de crescimento 
 terraform -chdir=terraform plan -var="estimated_monthly_cost_usd=95" -var="monthly_budget_usd=100" -var="monthly_growth_rate_percent=10" -var="forecast_months=3"
 ```
 
-A saída `forecast_summary.monthly_projection` calcula a partir do primeiro mês **95,00 → 104,50 → 114,95 USD**. Cada mês possui o campo `exceeds_budget`; ele fica `null` quando não há orçamento definido. A taxa aceita entre -100% e 100% e os valores são arredondados a centavos.
+A saída `forecast_summary.monthly_projection` calcula a partir do primeiro mês **95,00 → 104,50 → 114,95 USD**. Cada mês possui o campo `exceeds_budget`; ele fica `null` quando não há orçamento definido. A taxa aceita entre -100% e 100% e os valores são arredondados a centavos. Com -100%, o primeiro mês mantém a estimativa original e os meses seguintes são zerados.
 
 O bloqueio `enforce_budget_limit`, quando ativado, verifica **somente o custo estimado inicial**. O bloqueio futuro é configurado separadamente com `enforce_forecast_budget_limit`, descrito abaixo. A projeção usa estimativas manuais, não uma previsão de faturas reais.
 

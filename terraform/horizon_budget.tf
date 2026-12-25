@@ -5,7 +5,7 @@ variable "forecast_total_budget_usd" {
   default     = 0
 
   validation {
-    condition     = var.forecast_total_budget_usd >= 0 && var.forecast_total_budget_usd <= 240000000
+    condition     = var.forecast_total_budget_usd != null ? (var.forecast_total_budget_usd >= 0 && var.forecast_total_budget_usd <= 240000000) : false
     error_message = "forecast_total_budget_usd must be between 0 and 240000000 USD."
   }
 }

@@ -90,3 +90,22 @@ run "reject_out_of_range_growth" {
 
   expect_failures = [var.monthly_growth_rate_percent]
 }
+
+run "complete_decline_keeps_first_month" {
+  command = plan
+
+  variables {
+    estimated_monthly_cost_usd  = 100
+    monthly_growth_rate_percent = -100
+    forecast_months             = 24
+  }
+
+  assert {
+    condition = (
+      output.forecast_summary.monthly_projection[0].projected_cost_usd == 100 &&
+      alltrue([for month in slice(output.forecast_summary.monthly_projection, 1, 24) : month.projected_cost_usd == 0]) &&
+      output.forecast_risk_summary.total_projected_usd == 100
+    )
+    error_message = "At -100 percent growth, month one stays at the original estimate and later months are zero."
+  }
+}
