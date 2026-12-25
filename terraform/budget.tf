@@ -6,7 +6,7 @@ variable "estimated_monthly_cost_usd" {
   default     = 0
 
   validation {
-    condition     = var.estimated_monthly_cost_usd >= 0 && var.estimated_monthly_cost_usd <= 10000000
+    condition     = var.estimated_monthly_cost_usd != null ? (var.estimated_monthly_cost_usd >= 0 && var.estimated_monthly_cost_usd <= 10000000) : false
     error_message = "Estimated monthly cost must be between 0 and 10000000 USD."
   }
 }
@@ -17,7 +17,7 @@ variable "monthly_budget_usd" {
   default     = 0
 
   validation {
-    condition     = var.monthly_budget_usd >= 0 && var.monthly_budget_usd <= 10000000
+    condition     = var.monthly_budget_usd != null ? (var.monthly_budget_usd >= 0 && var.monthly_budget_usd <= 10000000) : false
     error_message = "Monthly budget must be between 0 and 10000000 USD."
   }
 }
