@@ -16,3 +16,14 @@ jobs:
       - run: terraform -chdir=terraform init -backend=false
       - run: terraform -chdir=terraform validate -no-color
       - run: terraform -chdir=terraform test -no-color
+      - name: Build and verify internal source candidate
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/package_candidate.py "$RUNNER_TEMP/infra-candidate.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/infra-candidate.zip" "$RUNNER_TEMP/infra-extracted"
+          cd "$RUNNER_TEMP/infra-extracted"
+          sha256sum -c SHA256SUMS
+          terraform fmt -check -diff -recursive
+          terraform -chdir=terraform init -backend=false
+          terraform -chdir=terraform validate -no-color
+          terraform -chdir=terraform test -no-color
