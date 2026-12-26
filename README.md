@@ -229,3 +229,10 @@ Veja o [roteiro de testes e manutenção](docs/GUIA_DE_VALIDACAO.md) para valida
 ## Código e roteiro de estudo
 
 O que a leitura de terraform plan permite verificar antes de mudar o estado local? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+## Candidato interno reproduzível
+
+O [guia do candidato 0.1.0](docs/CANDIDATO.md) descreve a geração de um ZIP
+de fontes verificáveis e a extração limpa para testes, sem empacotar
+credenciais, planos, estado local ou binário Terraform. O projeto permanece
+offline, sem autorização de redistribuição comercial.

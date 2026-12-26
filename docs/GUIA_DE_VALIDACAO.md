@@ -98,3 +98,10 @@ Manter plano reproduzível sem cloud. Só adicionar provedores de verdade com co
 - [ ] Foi criada evidência de teste ou procedimento reproduzível.
 - [ ] Nenhuma credencial ou dado pessoal foi versionado.
 - [ ] O PR identifica claramente o que mudou e o que ainda falta.
+
+## Candidato interno
+
+Execute `python3 -m unittest discover -s tests -v` para verificar reconstrução
+idêntica, manifesto, exclusão de arquivos locais e preservação do destino.
+O [guia de candidato](CANDIDATO.md) mostra como validar o Terraform na
+extração limpa, apenas por plano.
